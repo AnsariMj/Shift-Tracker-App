@@ -1,5 +1,5 @@
 {
-  "name": "ShiftLedger",
+  "name": "Shift Tracker",
   "description": "Daily work hours notebook, overnight shift calculator, running cumulative ledger, and monthly payroll tracker.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ShiftLedger</string>
+    <string name="app_name">Shift Tracker</string>
     <string name="subtitle_notebook">Daily Shift Notebook &amp; Payroll</string>
     <string name="action_log_shift">Log Shift</string>
     <string name="action_load_sample">Load Sample Data</string>

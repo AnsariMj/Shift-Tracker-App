@@ -1,8 +1,21 @@
-# Shift Tracker App
+# Shift Tracker
 
-**Shift Tracker App** is a modern, offline-first Android application built with Kotlin and Jetpack Compose for tracking daily work shifts, calculating payroll, and maintaining a chronological shift notebook with running cumulative totals.
+**Shift Tracker** is a modern, offline-first Android application built with Kotlin and Jetpack Compose for tracking daily work shifts, calculating payroll, and maintaining a chronological shift notebook with running cumulative totals.
 
-Inspired by a traditional paper daily shift ledger (`Date`, `Day`, `Start – End`, `Daily Hours`, `Running Hours`, `Earned`, and `Running Earned`), Shift Tracker App automates overnight calculations, break deductions, multi-job billing rates, overtime rules, and monthly reporting.
+Inspired by a traditional paper daily shift ledger (`Date`, `Day`, `Start – End`, `Daily Hours`, `Running Hours`, `Earned`, and `Running Earned`), Shift Tracker automates overnight calculations, break deductions, multi-job billing rates, overtime rules, and monthly reporting.
+
+---
+
+## Screenshots
+
+| Dashboard & Daily Workload (Light) | Quick Shift Entry & Overnight (Dark) |
+| :---: | :---: |
+| <img src="docs/screenshots/dashboard_light.jpg" alt="Dashboard and Daily Workload in Light Mode" width="280" /> | <img src="docs/screenshots/shift_entry_dark.jpg" alt="Log Work Shift Sheet in Dark Mode" width="280" /> |
+
+### Tablet / Wide Ledger Table View
+<p align="center">
+  <img src="docs/screenshots/ledger_table_tablet.jpg" alt="Wide Ledger Table View on Tablet" width="760" />
+</p>
 
 ---
 
@@ -74,8 +87,8 @@ app/src/main/java/com/example/
 ├── export/
 │   └── ExportHelper.kt                  # CSV builder, printable HTML/PDF generator, JSON backup/restore
 └── ui/
-    ├── Shift Tracker AppScreen.kt             # Main adaptive dashboard & ledger screen
-    ├── Shift Tracker AppViewModel.kt          # Reactive UI state & action handlers
+    ├── ShiftLedgerScreen.kt             # Main adaptive dashboard & ledger screen
+    ├── ShiftLedgerViewModel.kt          # Reactive UI state & action handlers
     ├── components/
     │   ├── SummarySection.kt            # Period selector, job filter row & summary metric cards
     │   ├── TimesheetLedger.kt           # Mobile ledger cards, wide table & empty state
@@ -123,7 +136,7 @@ The test suite (`ShiftCalculatorAndExportTest.kt` and `ExampleRobolectricTest.kt
 ---
 
 ## Permissions & Privacy
-Shift Tracker App runs **100% offline** and requires **zero dangerous runtime permissions**. File exports and JSON backups/restores use Android's built-in Storage Access Framework (`CreateDocument` / `OpenDocument`).
+Shift Tracker runs **100% offline** and requires **zero dangerous runtime permissions**. File exports and JSON backups/restores use Android's built-in Storage Access Framework (`CreateDocument` / `OpenDocument`).
 
 ---
 

@@ -52,7 +52,7 @@ object ExportHelper {
     val sb = StringBuilder()
     sb.append('\uFEFF')
     sb.appendLine(
-      "ShiftLedger Timesheet - ${ShiftCalculator.monthDisplayName(month)} $year ($activeJobFilterName)"
+      "Shift Tracker Timesheet - ${ShiftCalculator.monthDisplayName(month)} $year ($activeJobFilterName)"
     )
     sb.appendLine(
       "Filter,${csvEscape(activeJobFilterName)},Overtime,${
@@ -199,7 +199,7 @@ object ExportHelper {
       <body>
         <div class="header">
           <div>
-            <div class="brand">ShiftLedger Timesheet</div>
+            <div class="brand">Shift Tracker Timesheet</div>
             <div class="period">${htmlEscape(monthTitle)} &middot; ${htmlEscape(activeJobFilterName)}</div>
           </div>
           <div class="rate">
@@ -256,7 +256,7 @@ object ExportHelper {
     val html = buildPrintableHtml(ledger, year, month, settings, activeJobFilterName)
     val webView = WebView(context)
     activePrintWebView = webView
-    val jobName = "ShiftLedger_${ShiftCalculator.monthPrefix(year, month)}"
+    val jobName = "ShiftTracker_${ShiftCalculator.monthPrefix(year, month)}"
     webView.webViewClient =
       object : WebViewClient() {
         override fun onPageFinished(view: WebView?, url: String?) {

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "ShiftLedger"
+rootProject.name = "Shift Tracker"
 
 include(":app")
