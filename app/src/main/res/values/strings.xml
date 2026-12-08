@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">ShiftLedger</string>
+    <string name="subtitle_notebook">Daily Shift Notebook &amp; Payroll</string>
+    <string name="action_log_shift">Log Shift</string>
+    <string name="action_load_sample">Load Sample Data</string>
+    <string name="action_settings">Payroll Settings</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_print_pdf">Print / Save PDF</string>
+    <string name="action_backup_json">Backup JSON</string>
+    <string name="action_restore_json">Restore JSON</string>
+    <string name="empty_shifts_title">No shifts logged yet</string>
+    <string name="empty_shifts_subtitle">Tap Log Shift to record your hours, or load sample shifts to preview the ledger.</string>
+</resources>
