@@ -3,6 +3,7 @@ package com.example.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,6 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.IosShare
@@ -36,6 +38,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -61,7 +64,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
 import com.example.data.AppThemeMode
 import com.example.data.ShiftEntity
@@ -75,6 +77,7 @@ import com.example.ui.components.NotebookTimesheetTable
 import com.example.ui.components.PeriodAndRateHeader
 import com.example.ui.components.SummaryCardsGrid
 import com.example.ui.components.WorkloadBarChartCard
+import com.example.ui.sheets.AiCoachSheet
 import com.example.ui.sheets.ExportAndBackupSheet
 import com.example.ui.sheets.JobsManagerSheet
 import com.example.ui.sheets.PayrollSettingsSheet
@@ -85,10 +88,14 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShiftLedgerScreen(
-  viewModel: ShiftLedgerViewModel = viewModel(),
+  viewModel: ShiftLedgerViewModel,
   isDarkTheme: Boolean = false,
+  onSignOut: (() -> Unit)? = null,
 ) {
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+  val aiCoachState by viewModel.aiCoachState.collectAsStateWithLifecycle()
+  val aiMessages by viewModel.aiChatMessages.collectAsStateWithLifecycle()
+  val aiParseState by viewModel.aiParseState.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -99,6 +106,7 @@ fun ShiftLedgerScreen(
   var showSettingsSheet by remember { mutableStateOf(false) }
   var showExportSheet by remember { mutableStateOf(false) }
   var showJobsSheet by remember { mutableStateOf(false) }
+  var showAiCoachSheet by remember { mutableStateOf(false) }
   var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
 
   // SAF Launchers (Zero storage permission required)
@@ -171,6 +179,16 @@ fun ShiftLedgerScreen(
           }
         },
         actions = {
+          IconButton(
+            onClick = { showAiCoachSheet = true },
+            modifier = Modifier.size(48.dp).testTag("open_ai_coach_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.AutoAwesome,
+              contentDescription = "Open Shift Tracker AI",
+              tint = MaterialTheme.colorScheme.primary,
+            )
+          }
           IconButton(
             onClick = {
               val nextMode = if (isDarkTheme) AppThemeMode.LIGHT else AppThemeMode.DARK
@@ -250,6 +268,32 @@ fun ShiftLedgerScreen(
           ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
+        if (uiState.isLoadingCloud) {
+          item(key = "cloud_loading") {
+            LinearProgressIndicator(
+              modifier = Modifier.fillMaxWidth().testTag("cloud_sync_loading")
+            )
+          }
+        }
+
+        uiState.cloudError?.let { errorMsg ->
+          item(key = "cloud_error") {
+            Surface(
+              shape = RoundedCornerShape(14.dp),
+              color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+              modifier = Modifier.fillMaxWidth().testTag("cloud_sync_error"),
+            ) {
+              Text(
+                text = "Cloud sync error: $errorMsg",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(12.dp),
+              )
+            }
+          }
+        }
+
         item(key = "period_header") {
           PeriodAndRateHeader(
             selectedYear = uiState.selectedYear,
@@ -400,6 +444,9 @@ fun ShiftLedgerScreen(
       settings = uiState.settings,
       jobs = uiState.jobs,
       initialJobId = editingShift?.jobId ?: defaultJobId,
+      aiParseState = aiParseState,
+      onParseWithAi = viewModel::parseShiftWithAi,
+      onClearAiParse = viewModel::clearAiParseState,
       onManageJobs = {
         showShiftSheet = false
         showJobsSheet = true
@@ -419,6 +466,21 @@ fun ShiftLedgerScreen(
     )
   }
 
+  // Shift Tracker AI Coach Sheet
+  if (showAiCoachSheet) {
+    AiCoachSheet(
+      monthTitle = monthTitle,
+      activeJobFilterName = uiState.activeJobFilterName,
+      summary = uiState.ledger.summary,
+      settings = uiState.settings,
+      coachState = aiCoachState,
+      messages = aiMessages,
+      onAskQuestion = viewModel::askAiCoach,
+      onClearChat = viewModel::clearAiChat,
+      onDismiss = { showAiCoachSheet = false },
+    )
+  }
+
   // Jobs & Clients Manager Sheet
   if (showJobsSheet) {
     JobsManagerSheet(
@@ -435,6 +497,9 @@ fun ShiftLedgerScreen(
   if (showSettingsSheet) {
     PayrollSettingsSheet(
       currentSettings = uiState.settings,
+      userEmail = uiState.userEmail,
+      userName = uiState.userName,
+      onSignOut = onSignOut,
       onSave = { updated ->
         viewModel.updateSettings(updated)
         showSettingsSheet = false

@@ -20,8 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Logout
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material3.Button
@@ -39,6 +41,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -61,6 +64,9 @@ import java.util.Locale
 @Composable
 fun PayrollSettingsSheet(
   currentSettings: PayrollSettings,
+  userEmail: String? = null,
+  userName: String? = null,
+  onSignOut: (() -> Unit)? = null,
   onSave: (PayrollSettings) -> Unit,
   onDismiss: () -> Unit,
 ) {
@@ -119,10 +125,61 @@ fun PayrollSettingsSheet(
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-          text = "Applied automatically across your shift ledger",
+          text = "Synced across your devices and applied across your shift ledger",
           style = MaterialTheme.typography.bodySmall,
           color = ledgerColors.subtleText,
         )
+      }
+
+      if (onSignOut != null) {
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+          border = BorderStroke(1.dp, ledgerColors.cardBorder),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = Icons.Outlined.AccountCircle,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(24.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = userName?.takeIf { it.isNotBlank() } ?: "Google Cloud Sync Active",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+              )
+              if (!userEmail.isNullOrBlank()) {
+                Text(
+                  text = userEmail,
+                  style = MaterialTheme.typography.bodySmall,
+                  color = ledgerColors.subtleText,
+                )
+              }
+            }
+            TextButton(
+              onClick = {
+                onDismiss()
+                onSignOut()
+              },
+              modifier = Modifier.testTag("sign_out_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Outlined.Logout,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("Sign Out")
+            }
+          }
+        }
       }
 
       // Currency Symbol
@@ -398,7 +455,7 @@ fun ExportAndBackupSheet(
           color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-          text = "$monthTitle · $totalStoredShifts total shifts stored locally",
+          text = "$monthTitle · $totalStoredShifts total shifts synced to cloud",
           style = MaterialTheme.typography.bodySmall,
           color = ledgerColors.subtleText,
         )

@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by
@@ -24,6 +25,7 @@ class SettingsDataStore(private val context: Context) {
     val OVERTIME_MULTIPLIER = doublePreferencesKey("overtime_multiplier")
     val USE_24_HOUR_TIME = booleanPreferencesKey("use_24_hour_time")
     val THEME_MODE = stringPreferencesKey("theme_mode")
+    val LEGACY_MIGRATED_UID = stringPreferencesKey("legacy_migrated_uid")
   }
 
   val settingsFlow: Flow<PayrollSettings> =
@@ -45,6 +47,17 @@ class SettingsDataStore(private val context: Context) {
         themeMode = themeMode,
       )
     }
+
+  suspend fun isLegacyMigrationDone(): Boolean {
+    val prefs = context.settingsDataStore.data.first()
+    return !prefs[Keys.LEGACY_MIGRATED_UID].isNullOrBlank()
+  }
+
+  suspend fun markLegacyMigrationDone(userId: String) {
+    context.settingsDataStore.edit { prefs ->
+      prefs[Keys.LEGACY_MIGRATED_UID] = userId
+    }
+  }
 
   suspend fun updateSettings(settings: PayrollSettings) {
     context.settingsDataStore.edit { prefs ->

@@ -1,0 +1,217 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User profile metadata and synced payroll & display settings for Shift Tracker.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "currencySymbol": {
+          "type": "string",
+          "description": "Currency prefix (e.g. £, $, €, ₹)."
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Default hourly pay rate."
+        },
+        "overtimeEnabled": {
+          "type": "boolean",
+          "description": "Whether overtime multiplier calculation is enabled."
+        },
+        "overtimeMode": {
+          "type": "string",
+          "enum": ["PER_SHIFT", "MONTHLY_TOTAL"],
+          "description": "Overtime threshold calculation strategy."
+        },
+        "overtimeThresholdHours": {
+          "type": "number",
+          "description": "Threshold hours before overtime rate applies."
+        },
+        "overtimeMultiplier": {
+          "type": "number",
+          "description": "Multiplier applied to overtime hours (>= 1.0)."
+        },
+        "use24HourTime": {
+          "type": "boolean",
+          "description": "Display and input times in 24-hour format when true."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "User-selected color theme preference."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional Google account display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional Google account email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings document was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings document was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "currencySymbol",
+        "hourlyRate",
+        "overtimeEnabled",
+        "overtimeMode",
+        "overtimeThresholdHours",
+        "overtimeMultiplier",
+        "use24HourTime",
+        "themeMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Job": {
+      "title": "Job",
+      "description": "An employer or freelance client profile with a dedicated hourly rate and color tag.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "jobId": {
+          "type": "integer",
+          "description": "Stable positive numeric identifier referenced by shifts."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the job or client."
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate for shifts logged under this job."
+        },
+        "colorHex": {
+          "type": "integer",
+          "description": "ARGB color value as a 64-bit signed integer."
+        },
+        "defaultJob": {
+          "type": "boolean",
+          "description": "Whether this is the default job for new shifts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "jobId",
+        "name",
+        "hourlyRate",
+        "colorHex",
+        "defaultJob",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "A single work shift entry in the user's chronological shift ledger.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "shiftId": {
+          "type": "integer",
+          "description": "Stable positive numeric identifier for the shift."
+        },
+        "dateIso": {
+          "type": "string",
+          "description": "Shift date in YYYY-MM-DD format."
+        },
+        "startMinutes": {
+          "type": "integer",
+          "description": "Start time in minutes since midnight (0..1439)."
+        },
+        "endMinutes": {
+          "type": "integer",
+          "description": "End time in minutes since midnight (0..1439)."
+        },
+        "breakMinutes": {
+          "type": "integer",
+          "description": "Unpaid break duration in minutes."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional shift tag or note."
+        },
+        "jobId": {
+          "type": "integer",
+          "description": "Numeric ID of the parent Job."
+        },
+        "jobDocId": {
+          "type": "string",
+          "description": "Document ID of the parent Job under /users/{userId}/jobs/{jobDocId}."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "shiftId",
+        "dateIso",
+        "startMinutes",
+        "endMinutes",
+        "breakMinutes",
+        "note",
+        "jobId",
+        "jobDocId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Owner-only payroll configuration and profile document for each authenticated user."
+    },
+    "/users/{userId}/jobs/{jobDocId}": {
+      "schema": {
+        "$ref": "#/entities/Job"
+      },
+      "description": "User-owned jobs and clients with custom hourly billing rates."
+    },
+    "/users/{userId}/shifts/{shiftDocId}": {
+      "schema": {
+        "$ref": "#/entities/Shift"
+      },
+      "description": "User-owned daily shift entries belonging to a valid parent job."
+    }
+  }
+}

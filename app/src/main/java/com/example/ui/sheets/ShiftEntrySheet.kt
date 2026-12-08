@@ -20,14 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.NightsStay
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +48,8 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +69,7 @@ import com.example.data.JobEntity
 import com.example.data.PayrollSettings
 import com.example.data.ShiftEntity
 import com.example.domain.ShiftCalculator
+import com.example.ui.AiParseUiState
 import com.example.ui.theme.LocalLedgerColors
 import com.example.ui.theme.MonoCellStyle
 import java.util.Calendar
@@ -78,6 +84,9 @@ fun ShiftEntrySheet(
   settings: PayrollSettings,
   jobs: List<JobEntity>,
   initialJobId: Long,
+  aiParseState: AiParseUiState = AiParseUiState.Idle,
+  onParseWithAi: (description: String, defaultDateIso: String) -> Unit = { _, _ -> },
+  onClearAiParse: () -> Unit = {},
   onManageJobs: () -> Unit,
   onToggleTimeFormat: (Boolean) -> Unit,
   onSave: (id: Long, dateIso: String, startMinutes: Int, endMinutes: Int, breakMinutes: Int, note: String, jobId: Long) -> Unit,
@@ -108,9 +117,27 @@ fun ShiftEntrySheet(
   var breakText by remember { mutableStateOf((editingShift?.breakMinutes ?: 0).toString()) }
   var noteText by remember { mutableStateOf(editingShift?.note ?: "") }
   var use24Hour by remember(settings.use24HourTime) { mutableStateOf(settings.use24HourTime) }
+  var aiPromptText by remember { mutableStateOf("") }
 
   var showDatePicker by remember { mutableStateOf(false) }
   var pickingStartTime by remember { mutableStateOf<Boolean?>(null) }
+
+  DisposableEffect(Unit) { onDispose { onClearAiParse() } }
+
+  LaunchedEffect(aiParseState) {
+    if (aiParseState is AiParseUiState.Success) {
+      val draft = aiParseState.draft
+      dateIso = draft.dateIso
+      startMinutes = draft.startMinutes
+      endMinutes = draft.endMinutes
+      breakText = draft.breakMinutes.toString()
+      selectedJobId = draft.jobId
+      if (draft.note.isNotBlank()) {
+        noteText = draft.note
+      }
+      onClearAiParse()
+    }
+  }
 
   val selectedJob = jobs.firstOrNull { it.id == selectedJobId } ?: jobs.firstOrNull()
   val activeHourlyRate = selectedJob?.hourlyRate ?: settings.hourlyRate
@@ -181,6 +208,69 @@ fun ShiftEntrySheet(
             icon = {},
           ) {
             Text("24h", style = MaterialTheme.typography.labelMedium)
+          }
+        }
+      }
+
+      // Gemini Quick Fill Card
+      if (editingShift == null) {
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+          border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+          modifier = Modifier.fillMaxWidth(),
+        ) {
+          Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(
+                imageVector = Icons.Outlined.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text = "Quick Fill with Gemini AI",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              OutlinedTextField(
+                value = aiPromptText,
+                onValueChange = { aiPromptText = it },
+                placeholder = { Text("e.g. 9am to 5:30pm 30m break") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.weight(1f).testTag("ai_shift_parse_input"),
+              )
+              FilledTonalButton(
+                onClick = { onParseWithAi(aiPromptText, dateIso) },
+                enabled = aiPromptText.isNotBlank() && aiParseState !is AiParseUiState.Loading,
+                modifier = Modifier.height(48.dp).testTag("ai_shift_parse_button"),
+                shape = RoundedCornerShape(12.dp),
+              ) {
+                if (aiParseState is AiParseUiState.Loading) {
+                  CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                } else {
+                  Text("Fill")
+                }
+              }
+            }
+            if (aiParseState is AiParseUiState.Error) {
+              Text(
+                text = aiParseState.message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+              )
+            }
           }
         }
       }
