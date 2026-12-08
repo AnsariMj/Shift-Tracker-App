@@ -10,11 +10,11 @@ Inspired by a traditional paper daily shift ledger (`Date`, `Day`, `Start – En
 
 | Dashboard & Daily Workload (Light) | Quick Shift Entry & Overnight (Dark) |
 | :---: | :---: |
-| <img src="docs/screenshots/dashboard_light.jpg" alt="Dashboard and Daily Workload in Light Mode" width="280" /> | <img src="docs/screenshots/shift_entry_dark.jpg" alt="Log Work Shift Sheet in Dark Mode" width="280" /> |
+| <img src="docs/screenshots/dashboard_light.png" alt="Dashboard and Daily Workload in Light Mode" width="280" /> | <img src="docs/screenshots/shift_entry_dark.png" alt="Log Work Shift Sheet in Dark Mode" width="280" /> |
 
 ### Tablet / Wide Ledger Table View
 <p align="center">
-  <img src="docs/screenshots/ledger_table_tablet.jpg" alt="Wide Ledger Table View on Tablet" width="760" />
+  <img src="docs/screenshots/ledger_table_tablet.png" alt="Wide Ledger Table View on Tablet" width="760" />
 </p>
 
 ---
